@@ -85,3 +85,15 @@ export function validateState(o){
  n.daily=normalizeDaily(o.daily);
  n.note=typeof o.note==='string'?o.note.slice(0,4000):'';return n;
 }
+
+// Preserve progress; offer an explicit schedule preset for the March deadline.
+export const MARCH_HOURS = [2.75,2.75,2.75,2.75,2.75,3.75,3.75];
+export function marchPlan(s,today=dateKey(new Date())){
+ const candidate={...s,settings:{...s.settings,target:'2027-03-31',hours:[...MARCH_HOURS]}};
+ if(candidate.settings.start>'2027-03-31')candidate.settings.start=today;
+ const start=today>s.settings.start?today:s.settings.start;
+ const count=daysBetween(start,'2027-03-31')+1;
+ const need=Math.max(...Object.keys(TRACKS).map(t=>(TOTALS[t]-completedHours(s,t))/TRACKS[t].share));
+ const required=count>0?Math.ceil(need/(1-s.settings.buffer/100)/count*7*10)/10:null;
+ return {candidate,required,forecast:count>0?forecast(candidate,today):null};
+}
