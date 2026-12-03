@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+const require=createRequire(path.join(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES,'package.json'));
+const sharp=require('sharp');
+const directory=path.resolve(import.meta.dirname,'../public/icons');await fs.mkdir(directory,{recursive:true});
+const standard=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#f6f7ff"/><rect x="28" y="28" width="456" height="456" rx="94" fill="#4f63e6"/><g transform="rotate(-7 256 256)"><rect x="142" y="142" width="102" height="102" rx="22" fill="white"/><rect x="267" y="142" width="102" height="102" rx="22" fill="white"/><rect x="142" y="267" width="102" height="102" rx="22" fill="white"/><rect x="267" y="267" width="102" height="102" rx="22" fill="#aeb9ff"/></g></svg>`;
+const maskable=standard.replace('<rect width="512" height="512" rx="112" fill="#f6f7ff"/><rect x="28" y="28" width="456" height="456" rx="94" fill="#4f63e6"/>','<rect width="512" height="512" fill="#4f63e6"/>');
+await fs.writeFile(path.join(directory,'icon.svg'),standard);
+for(const size of [192,512])await sharp(Buffer.from(standard)).resize(size,size).png().toFile(path.join(directory,`icon-${size}.png`));
+await sharp(Buffer.from(maskable)).png().toFile(path.join(directory,'maskable-512.png'));
+console.log('Created Android app icons at 192px and 512px.');
